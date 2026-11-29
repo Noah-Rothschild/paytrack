@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.validators import MinValueValidator
 
 class Payment(models.Model):
     class Frequency(models.TextChoices):
@@ -19,7 +20,7 @@ class Payment(models.Model):
         CANCELLED = "cancelled"
 
     name = models.CharField(max_length=100)
-    amount_cents = models.PositiveIntegerField()
+    amount_cents = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     frequency = models.CharField(max_length=20, choices=Frequency.choices)
     anchor_date = models.DateField()
     end_date = models.DateField(null=True, blank=True)
