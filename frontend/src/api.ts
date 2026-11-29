@@ -18,3 +18,31 @@ export async function listPayments(): Promise<Payment[]> {
     }
     return response.json()
 }
+
+export type NewPayment = Omit<Payment, "id" | "status">
+
+export type FieldErrors = Record<string, string[]>
+
+export class ValidationError extends Error {
+  fieldErrors: FieldErrors
+
+  constructor(fieldErrors: FieldErrors) {
+    super("The payment is not valid")
+    this.fieldErrors = fieldErrors
+  }
+}
+
+export async function createPayment(payment: NewPayment): Promise<Payment> {
+  const response = await fetch("/api/payments/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payment),
+  })
+  if (response.status === 400) {
+    throw new ValidationError(await response.json())
+  }
+  if (!response.ok) {
+    throw new Error(`Could not save payment (${response.status})`)
+  }
+  return response.json()
+}
