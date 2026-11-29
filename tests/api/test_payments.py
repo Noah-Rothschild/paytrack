@@ -22,4 +22,5 @@ def test_payment_appears_in_list(api_client):
 def test_payment_defaults_to_active(api_client):
     response = api_client.post("/api/payments/", NETFLIX, format="json")
 
+    assert response.status_code == 201
     assert response.json()["status"] == "active"
