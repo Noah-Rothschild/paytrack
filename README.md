@@ -10,7 +10,7 @@ PayTrack keeps a household's debit orders and subscriptions in one place. It sho
 
 ## Why I built it
 
-My mum wanted to track the household's debit orders and subscriptions. Most are monthly, but insurance, licences and annual subscriptions aren't, and a monthly budget hides them. A month with two annual payments arrives as a surprise. PayTrack's forecast shows those months in advance.
+As a solution to a personal task, I created this payment tracker to help monitor recurring payments. Most are monthly, but some can be weekly or even annually and come as a surprise. Due to this, PayTrack helps to show a 12 month rolling window to forecast large payment months long in advance.
 
 ## Features
 
