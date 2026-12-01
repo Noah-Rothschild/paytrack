@@ -59,3 +59,20 @@ def test_patching_end_date_before_existing_anchor_date_is_rejected(api_client):
 
     assert response.status_code == 400
     assert "end_date" in response.json()
+
+def test_summary_with_no_payments_is_zero(api_client):
+    response = api_client.get("/api/summary/")
+
+    assert response.status_code == 200
+    assert response.json() == {"monthly_total_cents": 0, "annual_total_cents": 0, "active_count": 0}
+
+
+def test_summary_counts_only_active_payments(api_client):
+    api_client.post("/api/payments/", NETFLIX, format="json")
+    api_client.post(
+        "/api/payments/", {**NETFLIX, "name": "Gym", "amount_cents": 50000, "status": "paused"}, format="json"
+    )
+
+    response = api_client.get("/api/summary/")
+
+    assert response.json() == {"monthly_total_cents": 19900, "annual_total_cents": 238800, "active_count": 1}

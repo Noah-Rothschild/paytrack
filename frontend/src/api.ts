@@ -11,6 +11,12 @@ export type Payment = {
     notes: string
 }
 
+export type Summary = {
+    monthly_total_cents: number
+    annual_total_cents: number
+    active_count: number
+}
+
 export async function listPayments(): Promise<Payment[]> {
     const response = await fetch("/api/payments/")
     if (!response.ok) {
@@ -43,6 +49,14 @@ export async function createPayment(payment: NewPayment): Promise<Payment> {
   }
   if (!response.ok) {
     throw new Error(`Could not save payment (${response.status})`)
+  }
+  return response.json()
+}
+
+export async function getSummary(): Promise<Summary> {
+  const response = await fetch("/api/summary/")
+  if (!response.ok) {
+    throw new Error(`Failed to fetch summary: ${response.status}`)
   }
   return response.json()
 }
