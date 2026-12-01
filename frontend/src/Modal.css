@@ -1,0 +1,10 @@
+dialog {
+  width: min(32rem, calc(100% - 2rem));
+  border: none;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}

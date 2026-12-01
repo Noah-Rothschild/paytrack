@@ -1,70 +1,100 @@
-import { useState, type FormEvent } from "react";
-import { createPayment, ValidationError, type FieldErrors, type Payment } from "./api";
+import { useState, type FormEvent } from "react"
+import {
+  createPayment,
+  updatePayment,
+  ValidationError,
+  type FieldErrors,
+  type Payment,
+} from "./api"
 
 const FREQUENCIES = ["weekly", "biweekly", "monthly", "quarterly", "biannual", "annual"]
 
-const EMPTY_FORM = {
-name: "",
+type FormState = {
+  name: string
+  amount: string
+  frequency: string
+  anchor_date: string
+  end_date: string
+  category: string
+  type: string
+}
+
+const EMPTY_FORM: FormState = {
+  name: "",
   amount: "",
   frequency: "monthly",
   anchor_date: "",
+  end_date: "",
   category: "",
   type: "debit_order",
-};
+}
 
 type Props = {
-    onCreated: (payment: Payment) => void;
+  payment?: Payment
+  onSaved: (payment: Payment) => void
+  onCancel: () => void
 }
 
 function toCents(amount: string): number {
-    return Math.round(Number(amount.replace(",", ".")) * 100)
+  return Math.round(Number(amount.replace(",", ".")) * 100)
+}
+
+function toFormState(payment: Payment): FormState {
+  return {
+    name: payment.name,
+    amount: (payment.amount_cents / 100).toFixed(2),
+    frequency: payment.frequency,
+    anchor_date: payment.anchor_date,
+    end_date: payment.end_date ?? "",
+    category: payment.category,
+    type: payment.type,
+  }
 }
 
 function FieldError({ messages }: { messages?: string[] }) {
-    if (!messages) {
-        return null;
-    }
-    return <p role="alert">{messages.join(" ")}</p>
+  if (!messages) {
+    return null
+  }
+  return <p role="alert">{messages.join(" ")}</p>
 }
 
-export function PaymentForm({ onCreated }: Props) {
-    const [form, setForm] = useState(EMPTY_FORM);
-    const [errors, setErrors] = useState<FieldErrors>({});
+export function PaymentForm({ payment, onSaved, onCancel }: Props) {
+  const [form, setForm] = useState<FormState>(payment ? toFormState(payment) : EMPTY_FORM)
+  const [errors, setErrors] = useState<FieldErrors>({})
 
-    function update(field: keyof typeof EMPTY_FORM, value: string) {
-        setForm((current) => ({ ...current, [field]: value }));
+  function update(field: keyof FormState, value: string) {
+    setForm((current) => ({ ...current, [field]: value }))
+  }
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    const details = {
+      name: form.name,
+      amount_cents: toCents(form.amount),
+      frequency: form.frequency as Payment["frequency"],
+      anchor_date: form.anchor_date,
+      end_date: form.end_date || null,
+      category: form.category,
+      type: form.type as Payment["type"],
+      notes: payment?.notes ?? "",
     }
-
-    async function handleSubmit(event: FormEvent) {
-        event.preventDefault()
-        try {
-            const payment = await createPayment({
-                name: form.name,
-                amount_cents: toCents(form.amount),
-                frequency: form.frequency as Payment["frequency"],
-                anchor_date: form.anchor_date,
-                end_date: null,
-                category: form.category,
-                type: form.type as Payment["type"],
-                notes: "",
-            })
-
-            setForm(EMPTY_FORM);
-            setErrors({});
-            onCreated(payment);
-        } catch (error) {
-            if (error instanceof ValidationError) {
-                setErrors(error.fieldErrors);
-            } else {
-                setErrors({ form: [(error as Error).message]})
-            }
-        }
+    try {
+      const saved = payment
+        ? await updatePayment(payment.id, details)
+        : await createPayment(details)
+      onSaved(saved)
+    } catch (error) {
+      if (error instanceof ValidationError) {
+        setErrors(error.fieldErrors)
+      } else {
+        setErrors({ form: [(error as Error).message] })
+      }
     }
+  }
 
-
-    return (
+  return (
     <form onSubmit={handleSubmit}>
-      <h2>Add payment</h2>
+      <h2>{payment ? "Edit payment" : "Add payment"}</h2>
       <FieldError messages={errors.form} />
 
       <label>
@@ -104,6 +134,16 @@ export function PaymentForm({ onCreated }: Props) {
       <FieldError messages={errors.anchor_date} />
 
       <label>
+        End date (optional)
+        <input
+          type="date"
+          value={form.end_date}
+          onChange={(event) => update("end_date", event.target.value)}
+        />
+      </label>
+      <FieldError messages={errors.end_date} />
+
+      <label>
         Category
         <input value={form.category} onChange={(event) => update("category", event.target.value)} />
       </label>
@@ -119,6 +159,7 @@ export function PaymentForm({ onCreated }: Props) {
       <FieldError messages={errors.type} />
 
       <button type="submit">Save</button>
+      <button type="button" onClick={onCancel}>Cancel</button>
     </form>
   )
 }
