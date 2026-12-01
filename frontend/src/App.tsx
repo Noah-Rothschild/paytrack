@@ -183,6 +183,12 @@ export default function App() {
           />
         </Modal>
       )}
+
+      <footer className="page-footer">
+        <p>
+          This is a demo app, all data is for testing purposes only. Do not enter any real payment information.
+        </p>
+      </footer>
     </main>
   )
 }
