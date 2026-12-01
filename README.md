@@ -4,7 +4,7 @@
 
 PayTrack keeps a household's debit orders and subscriptions in one place. It shows what they cost per month and per year, and a 12-month chart of what will actually be charged, so expensive months are visible before they arrive.
 
-**Live demo:** [LIVE_DEMO_URL](LIVE_DEMO_URL)
+**Live demo:** https://paytrack-three-psi.vercel.app/
 
 > The API runs on Render's free tier and sleeps when idle, so the first load can take 30–60 seconds.
 
@@ -53,7 +53,7 @@ Each of the 12 months adds up the payments actually charged in it, so a quarterl
 
 | Layer | Tools |
 |---|---|
-| Frontend | React 19, TypeScript, Vite, Recharts, IBM Plex Sans |
+| Frontend | React 19, TypeScript, Vite |
 | Backend | Python 3.11, Django 5.2, Django REST Framework |
 | Database | SQLite locally, PostgreSQL (Neon) in production |
 | Testing | pytest, pytest-django |
