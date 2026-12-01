@@ -111,3 +111,28 @@ def test_upcoming_lists_payment_due_today(api_client):
     assert response.json() == [
         {"payment_id": created["id"], "name": "Netflix", "date": today, "amount_cents": 19900}
     ]
+
+def test_paused_payment_stops_counting_in_summary(api_client):
+    created = api_client.post("/api/payments/", NETFLIX, format="json").json()
+
+    response = api_client.patch(f"/api/payments/{created['id']}/", {"status": "paused"}, format="json")
+
+    assert response.status_code == 200
+    assert api_client.get("/api/summary/").json()["active_count"] == 0
+
+
+def test_deleted_payment_returns_404(api_client):
+    created = api_client.post("/api/payments/", NETFLIX, format="json").json()
+
+    response = api_client.delete(f"/api/payments/{created['id']}/")
+
+    assert response.status_code == 204
+    assert api_client.get(f"/api/payments/{created['id']}/").status_code == 404
+
+
+def test_unknown_status_is_rejected(api_client):
+    created = api_client.post("/api/payments/", NETFLIX, format="json").json()
+
+    response = api_client.patch(f"/api/payments/{created['id']}/", {"status": "deleted"}, format="json")
+
+    assert response.status_code == 400

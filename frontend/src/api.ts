@@ -53,6 +53,28 @@ export async function createPayment(payment: NewPayment): Promise<Payment> {
   return response.json()
 }
 
+export async function updatePayment(id: number, changes: Partial<Payment>): Promise<Payment> {
+  const response = await fetch(`/api/payments/${id}/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(changes),
+  })
+  if (response.status === 400) {
+    throw new ValidationError(await response.json())
+  }
+  if (!response.ok) {
+    throw new Error(`Could not update payment (${response.status})`)
+  }
+  return response.json()
+}
+
+export async function deletePayment(id: number): Promise<void> {
+  const response = await fetch(`/api/payments/${id}/`, { method: "DELETE" })
+  if (!response.ok) {
+    throw new Error(`Could not delete payment (${response.status})`)
+  }
+}
+
 export async function getSummary(): Promise<Summary> {
   const response = await fetch("/api/summary/")
   if (!response.ok) {
@@ -82,3 +104,5 @@ export async function getForecast(): Promise<ForecastMonth[]> {
   const body: { months: ForecastMonth[] } = await response.json()
   return body.months
 }
+
+
