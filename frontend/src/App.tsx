@@ -127,7 +127,7 @@ export default function App() {
                     {payment.status !== "active" && <span className="status">{payment.status}</span>}
                   </p>
                   <p className="payment-meta">
-                    {formatRand(payment.amount_cents)} · {payment.frequency} · {payment.category}
+                    {formatRand(payment.amount_cents)} - {payment.frequency} - {payment.category}
                   </p>
                 </div>
                 <div className="payment-actions">

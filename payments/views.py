@@ -65,10 +65,3 @@ def forecast_view(request):
             for month in months
         ]
     })
-
-
-@api_view(["GET"])
-def upcoming_view(request):
-    today = date.today()
-    charges = charges_between(active_payments(), today, today + timedelta(days=UPCOMING_DAYS))
-    return Response([charge_json(charge) for charge in charges])
