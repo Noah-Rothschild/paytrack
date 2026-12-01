@@ -1,29 +1,43 @@
 import { useEffect, useState } from "react"
-import { listPayments, type Payment } from "./api"
-import { getSummary, type Summary } from "./api"
+import {
+  getForecast,
+  getSummary,
+  listPayments,
+  type ForecastMonth,
+  type Payment,
+  type Summary,
+} from "./api"
 import { formatRand } from "./money"
 import { PaymentForm } from "./PaymentForm"
+import { ForecastChart } from "./ForecastChart"
+
 
 export default function App() {
   const [payments, setPayments] = useState<Payment[]>([])
   const [summary, setSummary] = useState<Summary | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [forecast, setForecast] = useState<ForecastMonth[]>([])
 
   
   function refreshSummary() {
     getSummary()
       .then(setSummary)
       .catch((reason: Error) => setError(reason.message))
+    getForecast()
+      .then(setForecast)
+      .catch((reason: Error) => setError(reason.message))
   }
 
   useEffect(() => {
     refreshSummary()
   }, [])
+  
 
   function handleCreated(payment: Payment) {
     setPayments((current) => [...current, payment])
     refreshSummary()
   }
+
 
   useEffect(() => {
     listPayments()
@@ -44,6 +58,7 @@ export default function App() {
         </section>
       )}
       {error && <p role="alert">{error}</p>}
+      <ForecastChart months={forecast} />
       <PaymentForm onCreated={handleCreated} />
       <ul>
         {payments.map((payment) => (
