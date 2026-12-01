@@ -77,7 +77,7 @@ export default function App() {
     
     <main>
       <header className="page-header">
-        <h1>PayTrack</h1>
+        <h1>Payment Tracker </h1>
         
       </header>
 
