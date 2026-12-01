@@ -1,4 +1,5 @@
 import pytest
+from datetime import date
 
 pytestmark = pytest.mark.django_db
 
@@ -76,3 +77,37 @@ def test_summary_counts_only_active_payments(api_client):
     response = api_client.get("/api/summary/")
 
     assert response.json() == {"monthly_total_cents": 19900, "annual_total_cents": 238800, "active_count": 1}
+
+def test_forecast_has_twelve_months_starting_this_month(api_client):
+    response = api_client.get("/api/forecast/")
+
+    assert response.status_code == 200
+    months = response.json()["months"]
+    assert len(months) == 12
+    assert months[0]["month"] == date.today().strftime("%Y-%m")
+
+
+def test_forecast_excludes_paused_payments(api_client):
+    api_client.post(
+        "/api/payments/",
+        {**NETFLIX, "anchor_date": date.today().isoformat(), "status": "paused"},
+        format="json",
+    )
+
+    months = api_client.get("/api/forecast/").json()["months"]
+
+    assert all(month["total_cents"] == 0 for month in months)
+
+
+def test_upcoming_lists_payment_due_today(api_client):
+    today = date.today().isoformat()
+    created = api_client.post(
+        "/api/payments/", {**NETFLIX, "frequency": "annual", "anchor_date": today}, format="json"
+    ).json()
+
+    response = api_client.get("/api/upcoming/")
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {"payment_id": created["id"], "name": "Netflix", "date": today, "amount_cents": 19900}
+    ]
