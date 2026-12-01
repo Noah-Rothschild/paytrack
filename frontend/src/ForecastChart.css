@@ -12,6 +12,11 @@
   display: flex;
   gap: 2px;
   height: 200px;
+  border-radius: 4px 4px 0 0;
+}
+
+.bar-slot[aria-pressed="true"] .bar {
+  background: var(--text);
 }
 
 .bar-slot {
