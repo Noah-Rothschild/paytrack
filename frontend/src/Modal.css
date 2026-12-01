@@ -3,8 +3,12 @@ dialog {
   border: none;
   border-radius: 8px;
   padding: 1.5rem;
+  background: var(--surface);
+  color: var(--text);
+  
 }
 
 dialog::backdrop {
   background: rgb(0 0 0 / 0.4);
 }
+
