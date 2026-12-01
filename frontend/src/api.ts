@@ -60,3 +60,25 @@ export async function getSummary(): Promise<Summary> {
   }
   return response.json()
 }
+
+export type Charge = {
+  payment_id: number
+  name: string
+  date: string
+  amount_cents: number
+}
+
+export type ForecastMonth = {
+  month: string
+  total_cents: number
+  charges: Charge[]
+}
+
+export async function getForecast(): Promise<ForecastMonth[]> {
+  const response = await fetch("/api/forecast/")
+  if (!response.ok) {
+    throw new Error(`Failed to fetch forecast: ${response.status}`)
+  }
+  const body: { months: ForecastMonth[] } = await response.json()
+  return body.months
+}
