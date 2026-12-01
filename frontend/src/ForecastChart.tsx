@@ -36,7 +36,7 @@ export function ForecastChart({ months }: { months: ForecastMonth[] }) {
 
   return (
     <section>
-      <h2>Payments over the next 12 months</h2>
+      <h2>12 Month Forecast</h2>
 
       <ResponsiveContainer width="100%" height={260}>
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
@@ -92,9 +92,6 @@ export function ForecastChart({ months }: { months: ForecastMonth[] }) {
 
       {selected && (
         <div>
-          <h3>
-            {longMonth.format(firstDayOf(selected.month))}: {formatRand(selected.total_cents)}
-          </h3>
           {selected.charges.length === 0 ? (
             <p>No payments this month.</p>
           ) : (
